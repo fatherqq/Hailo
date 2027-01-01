@@ -88,10 +88,6 @@ if [ -n "${PREV_DOWNLOAD}" ] && [ "${PREV_DOWNLOAD}" != "${DOWNLOAD_PATH}" ]; th
 fi
 printf '%s' "${DOWNLOAD_PATH}" > "${APPLIED_FILE}" 2>/dev/null || true
 
-if [ ! -d "${DOWNLOAD_PATH}" ]; then
-    mkdir -p "${DOWNLOAD_PATH}" || fail "无法创建下载目录 ${DOWNLOAD_PATH}"
-fi
-
 # 解析 prevent_update → XL_PREVENT_UPDATE（xlp 的布尔环境变量，默认 true）
 case "${PREVENT_UPDATE}" in
     true|True|TRUE|1|yes|on|"") PREVENT_UPDATE="true" ;;
