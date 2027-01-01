@@ -1,0 +1,40 @@
+name: Xunlei(迅雷)
+version: "3.20.2"
+slug: xunlei
+description: >-
+  迅雷 NAS 版：基于 cnk3x/xunlei v3.20.2 源码编译的 xlp 启动器（内嵌官方 SPK）
+url: https://github.com/fatherqq/Hailo
+arch:
+  - aarch64
+  - amd64
+init: false
+boot: manual
+startup: application
+map:
+  - share:rw
+  - media:rw
+ports:
+  2345/tcp: 2345
+ports_description:
+  2345/tcp: 迅雷面板直连端口（Ingress 从加载项页面或侧边栏打开）
+webui: "http://[HOST]:[PORT:2345]/"
+ingress: true
+ingress_port: 8099
+panel_icon: mdi:download
+panel_title: 迅雷
+# 面板涉及 SYS_ADMIN（chroot/bind mount），侧边栏入口默认仅管理员可见；
+# 如需对所有 Home Assistant 用户开放，可在下方取消注释：
+# panel_admin: false
+apparmor: true
+privileged:
+  - SYS_ADMIN
+options:
+  download_path: /media:/share
+  prevent_update: true
+  user: ""
+  password: ""
+schema:
+  download_path: str
+  prevent_update: bool
+  user: str
+  password: password

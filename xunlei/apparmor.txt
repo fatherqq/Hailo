@@ -1,0 +1,41 @@
+#include <tunables/global>
+
+profile xunlei flags=(attach_disconnected,mediate_deleted) {
+  #include <abstractions/base>
+
+  capability,
+  file,
+  mount,
+  umount,
+  remount,
+
+  capability setgid,
+  capability setuid,
+  capability dac_override,
+
+  # 文件
+  /dev/** mrwkl,
+  /tmp/** mrkwl,
+  /xunlei/** mrkwl,
+  /media mrkwl,
+  /media/** mrkwl,
+  /share mrkwl,
+  /share/** mrkwl,
+
+  # 数据访问
+  /data/** mrkwl,
+  /addon_configs/** mrkwl,
+
+  # nginx 运行所需（配置、日志、pid、临时目录、模块）
+  /etc/nginx/** r,
+  /usr/share/nginx/** r,
+  /var/log/nginx/** rw,
+  /run/** rw,
+
+  # suppress ptrace denials when using 'docker ps' or using 'ps' inside a container
+  ptrace (trace,read) peer=docker-default,
+
+  # docker daemon confinement requires explict allow rule for signal
+  signal (receive) set=(kill,term) peer=/usr/bin/docker,
+
+}

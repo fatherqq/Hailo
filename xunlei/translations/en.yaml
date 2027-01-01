@@ -1,0 +1,28 @@
+---
+configuration:
+  download_path:
+    name: Download path
+    description: >-
+      The Xunlei download directory supports /media and /share. Separate multiple selections with :.
+  prevent_update:
+    name: Prevent auto update
+    description: >-
+      Prevent the Xunlei package from updating itself (passed as XL_PREVENT_UPDATE,
+      enabled by default). When enabled, xlp points Xunlei's update check to
+      localhost, keeping the bundled official SPK version and avoiding
+      incompatibilities after a Xunlei self-upgrade.
+  user:
+    name: Panel username
+    description: >-
+      Optional. HTTP Basic Auth username for the Xunlei panel. Takes effect only
+      together with "Panel password"; defaults to admin when the password is set
+      but the username is empty.
+  password:
+    name: Panel password
+    description: >-
+      Optional. HTTP Basic Auth password for the Xunlei panel. Leave empty to
+      disable panel authentication. When opened through Home Assistant Ingress,
+      the credential is injected automatically (no second prompt); when opened
+      directly on port 2345 the browser asks for this username/password.
+network:
+  2345/tcp: Direct port for the Xunlei panel (Ingress is available from the app page / sidebar)

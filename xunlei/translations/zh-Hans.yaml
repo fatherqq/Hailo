@@ -1,0 +1,25 @@
+---
+configuration:
+  download_path:
+    name: 下载保存路径
+    description: >-
+      迅雷的下载目录，支持 /media、/share，多选用“:”分隔。
+  prevent_update:
+    name: 阻止自动更新
+    description: >-
+      是否阻止迅雷套件自动更新（对应环境变量 XL_PREVENT_UPDATE，默认开启）。
+      开启时 xlp 会把迅雷的更新检查指向本机，保持当前内嵌的官方 SPK 版本，
+      避免迅雷自动升级后与本加载项的启动方式不兼容。
+  user:
+    name: 面板用户名
+    description: >-
+      可选。迅雷面板的 HTTP Basic Auth 用户名，与“面板密码”同时设置后生效；
+      只设置用户名不设置密码不会启用认证；设置了密码但用户名留空时默认为 admin。
+  password:
+    name: 面板密码
+    description: >-
+      可选。迅雷面板的 HTTP Basic Auth 密码，留空表示不启用面板认证。
+      通过 Home Assistant Ingress 打开时由 HA 登录保护并自动携带该凭据，不会二次弹窗；
+      通过 2345 端口直连时会弹出浏览器登录框，需要输入此用户名/密码。
+network:
+  2345/tcp: 迅雷面板直连端口（Ingress 从加载项页面或侧边栏打开，无需关心此端口）
