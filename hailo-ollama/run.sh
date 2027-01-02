@@ -31,7 +31,14 @@ echo ""
 echo "=== Start device status ==="
 echo "Date: $(date)"
 echo "Devices:"
-ls -l /dev/hailo* /dev/h1x* 2>/dev/null || echo "  Detect no hailo/h1x device"
+DEV_LISTED=0
+for dev in /dev/h1x-* /dev/hailo*; do
+  if [ -e "$dev" ]; then
+    ls -l "$dev" 2>/dev/null || true
+    DEV_LISTED=1
+  fi
+done
+[ "$DEV_LISTED" -eq 1 ] || echo "  No /dev/hailo* or /dev/h1x* device node visible"
 echo "HailoRT scan:"
 which hailortcli && hailortcli scan 2>&1 || echo "  hailortcli unavailable"
 # ----------------------------------------------------------------------------
@@ -109,11 +116,27 @@ for dev in /dev/hailo* /dev/h1x*; do
 done
 udevadm trigger --subsystem-match=char 2>/dev/null || true
 
-# Device availability pre-check
-if [ -e /dev/hailo0 ] || [ -e /dev/h1x-0 ]; then
-    echo "✓ Detected Hailo device node (/dev/hailo0 or /dev/h1x-0)"
+# Device availability pre-check.
+# HailoRT 5.5.0 (libhailort.so.5.5.0) opens /dev/h1x-0, created by the hailo1x_pci driver; the
+# legacy 5.2.x driver exposed /dev/hailo0. Both nodes must be mapped in config.yaml "devices:"
+# or the container cannot see the NPU and every request fails with
+# "status=36 HAILO_DRIVER_OPERATION_FAILED ... Failed to create VDevice".
+DEVICE_FOUND=""
+for dev in /dev/h1x-* /dev/hailo*; do
+  if [ -e "$dev" ]; then
+    DEVICE_FOUND="$DEVICE_FOUND $dev"
+  fi
+done
+if [ -n "$DEVICE_FOUND" ]; then
+    echo "✓ Detected Hailo device node(s):$DEVICE_FOUND"
 else
-    echo "⚠ Warning: neither /dev/hailo0 nor /dev/h1x-0 detected."
+    echo "ERROR: no Hailo device node visible in this container (looked for /dev/h1x-* and /dev/hailo*)."
+    echo "       HailoRT 5.5.0 requires /dev/h1x-0 (legacy 5.2.x used /dev/hailo0)."
+    echo "       Check that the hailo1x_pci driver is loaded on the host and that config.yaml"
+    echo "       'devices:' maps /dev/h1x-0 (and /dev/hailo0), then restart the add-on."
+    echo "       Without the device node hailo-ollama would start but return HTTP 500"
+    echo "       'Failed to create VDevice' (status=36) for every model request."
+    exit 1
 fi
 
 # Check if the binary exists and its shared libraries resolve (libhailort.so.5.5.0, libusb-1.0.so.0, ...).

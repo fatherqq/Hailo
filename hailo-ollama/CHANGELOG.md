@@ -1,3 +1,6 @@
+## 1.0.5
+- Fix `Failed to create VDevice` (`status=36 HAILO_DRIVER_OPERATION_FAILED`, surfaced to API clients as `500 LLM not loaded`): HailoRT / driver 5.5.0 creates the Hailo-10H device node `/dev/h1x-0` (`hailo1x_pci`), while `config.yaml` only mapped the legacy `/dev/hailo0`, so `libhailort.so.5.5.0` could not open the NPU inside the container. `devices:` now maps both `/dev/h1x-0` and `/dev/hailo0`.
+- Startup log lists every visible `/dev/h1x-*` / `/dev/hailo*` node, and the add-on now fails fast with an explicit error if no Hailo device node is mapped into the container (instead of starting and returning HTTP 500 on every model request).
 ## 1.0.4
 - Complete HailoRT / hailo-ollama 5.5.0 support:
   - Build verifies the installed `hailort` and `hailo-gen-ai-model-zoo` packages are 5.5.0, that the 5.5.0 manifest format (`hef_filename`) is present, and that all shared-library dependencies of `hailo-ollama` resolve (including `libusb-1.0-0` newly required by `libhailort.so.5.5.0`, and `libssl3`/`jq`).

@@ -3,7 +3,7 @@
 ## Prerequisites
 1. Hardware: Raspberry Pi 5 development board + AI HAT+ 2 (with Hailo-10H AI accelerator chip)
 2. System environment: Home Assistant OS is running, and the Hailo driver has been deployed
-3. Driver verification: The device node `/dev/hailo0` (or `/dev/h1x-0` with newer drivers) exists in the system, indicating that the driver is loaded correctly
+3. Driver verification: The device node exists in the system, indicating that the driver is loaded correctly — `/dev/h1x-0` for the 5.5.0 driver (`hailo1x_pci`, required by HailoRT 5.5.0), `/dev/hailo0` for the legacy 5.2.x driver. The add-on maps both nodes (`devices:` in `config.yaml`); if neither is visible inside the container the add-on stops with an explicit error, because every model request would otherwise fail with `500 Failed to create VDevice` (`status=36`).
 
 ## Runtime versions
 - HailoRT: **5.5.0** (`hailort_5.5.0_arm64.deb`)
@@ -33,3 +33,8 @@
 - `OLLAMA_HOST` (fixed `0.0.0.0:8000`): 5.5.0 reads the listen address from this variable; the old `/etc/xdg/hailo-ollama/hailo-ollama.json` file was removed upstream in 5.3.0.
 - `HAILO_OLLAMA_LIBRARY_HOST` (optional, default `dev-public.hailo.ai:443`): override the model library host if needed.
 - Persistent data is stored under `/media/hailo/hailo-ollama/models` (`blob/` for HEF models, `manifests/` synced from the package).
+
+## Troubleshooting
+- `HTTP 500 ... Failed to create VDevice` / `Expected::expect() failed with status=36` (`HAILO_DRIVER_OPERATION_FAILED`): the container cannot open the NPU. Check that the add-on log shows `✓ Detected Hailo device node(s)` (it should list `/dev/h1x-0`), that the host has the `hailo1x_pci` driver loaded (`lsmod | grep hailo`), and that no other add-on (e.g. Hailo Whisper) is holding the device.
+- `HTTP 500 ... LLM not loaded`: a previous load of the same model failed and 5.5.0 kept the failed path cached. Unload with `curl ... -d '{"model":"<name>","keep_alive":0}'` (or restart the add-on) and look for the first real error (`Failed to create VDevice` / `Failed to create LLM`) in the log.
+- `qwen3:4b` is the largest 5.5.0 model and only fits the 8 GB variant of the Hailo-10H; on 4 GB boards use `qwen3:1.7b`, `qwen2.5:1.5b` or `llama3.2:1b`.

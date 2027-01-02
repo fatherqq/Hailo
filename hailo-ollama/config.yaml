@@ -1,5 +1,5 @@
 name: "hailo-ollama"
-version: "1.0.4"
+version: "1.0.5"
 slug: "hailo-ollama"
 description: "Hailo-10H NPU-accelerated Local LLM Service for Raspberry Pi 5 + AI HAT+ 2 (HailoRT / hailo-ollama 5.5.0)"
 url: "https://github.com/fatherqq/Hailo"
@@ -12,6 +12,9 @@ init: false
 ports:
   8000/tcp: 8000
 devices:
+  # Hailo-10H device node: /dev/h1x-0 with HailoRT/driver 5.5.0 (hailo1x_pci),
+  # /dev/hailo0 with the legacy 5.2.x driver (kept for older hosts).
+  - /dev/h1x-0
   - /dev/hailo0
 map:
   - "media:rw"
