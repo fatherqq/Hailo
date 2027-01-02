@@ -1,5 +1,5 @@
 name: "hailo-ollama"
-version: "1.0.5"
+version: "1.0.6"
 slug: "hailo-ollama"
 description: "Hailo-10H NPU-accelerated Local LLM Service for Raspberry Pi 5 + AI HAT+ 2 (HailoRT / hailo-ollama 5.5.0)"
 url: "https://github.com/fatherqq/Hailo"
@@ -27,10 +27,16 @@ timeout: 300
 options:
   keep_alive: "300m"
   auto_download_model: false
+  preload_model: "auto"
+  preload_keep_alive: -1
+  preload_refresh_interval: 240
   vdevice_group_id: "HAILO_SHARED"
 schema:
   keep_alive: str
   auto_download_model: bool
+  preload_model: str
+  preload_keep_alive: int
+  preload_refresh_interval: int
   vdevice_group_id: str
 environment:
   OLLAMA_HOST: "0.0.0.0:8000"

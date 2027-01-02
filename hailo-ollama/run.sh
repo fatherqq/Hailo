@@ -8,6 +8,9 @@ EXPECTED_VERSION="5.5.0"
 KEEP_ALIVE=$(jq -r '.keep_alive // "300m"' "$CONFIG_PATH" 2>/dev/null || echo "300m")
 AUTO_DOWNLOAD=$(jq -r '.auto_download_model // false' "$CONFIG_PATH" 2>/dev/null || echo "false")
 VDEVICE_GROUP_ID=$(jq -r '.vdevice_group_id // "HAILO_SHARED"' "$CONFIG_PATH" 2>/dev/null || echo "HAILO_SHARED")
+PRELOAD_MODEL=$(jq -r '.preload_model // "auto"' "$CONFIG_PATH" 2>/dev/null || echo "auto")
+PRELOAD_KEEP_ALIVE=$(jq -r '.preload_keep_alive // -1' "$CONFIG_PATH" 2>/dev/null || echo "-1")
+PRELOAD_REFRESH_INTERVAL=$(jq -r '.preload_refresh_interval // 240' "$CONFIG_PATH" 2>/dev/null || echo "240")
 
 export OLLAMA_KEEP_ALIVE="$KEEP_ALIVE"
 export AUTO_DOWNLOAD_MODEL="$AUTO_DOWNLOAD"
@@ -23,6 +26,7 @@ echo "hailo-ollama ver:  $INSTALLED_OLLAMA"
 echo "Keep Alive:        $KEEP_ALIVE"
 echo "Auto-download:     $AUTO_DOWNLOAD"
 echo "VDevice group:     $VDEVICE_GROUP_ID"
+echo "Preload model:     $PRELOAD_MODEL (keep_alive=$PRELOAD_KEEP_ALIVE, refresh=${PRELOAD_REFRESH_INTERVAL}s)"
 echo "Model library:     ${HAILO_OLLAMA_LIBRARY_HOST:-dev-public.hailo.ai:443}"
 echo "Service port:      8000 (hailo-ollama port)"
 echo "=========================================="
@@ -174,7 +178,20 @@ env XDG_DATA_HOME="$XDG_DATA_HOME" \
 HAILO_PID=$!
 echo "hailo-ollama process PID: $HAILO_PID"
 
-trap 'echo "Stopping hailo-ollama (pid $HAILO_PID)"; kill $HAILO_PID 2>/dev/null || true; wait $HAILO_PID 2>/dev/null || true' EXIT INT TERM
+PRELOAD_PID=""
+STOPPING=0
+stop_children() {
+    [ "$STOPPING" -eq 1 ] && return 0
+    STOPPING=1
+    trap - EXIT INT TERM
+    echo "Stopping hailo-ollama (pid $HAILO_PID)"
+    if [ -n "${PRELOAD_PID:-}" ]; then
+        kill "$PRELOAD_PID" 2>/dev/null || true
+    fi
+    kill "$HAILO_PID" 2>/dev/null || true
+    wait "$HAILO_PID" 2>/dev/null || true
+}
+trap 'stop_children' EXIT INT TERM
 
 # Wait for service to be ready
 echo "Waiting for service initialization..."
@@ -202,5 +219,25 @@ fi
 echo "=========================================="
 echo "  Service is running, API address: http://localhost:8000"
 echo "=========================================="
+
+# ----------------------------------------------------------------------------
+# Model preload / keep-alive agent
+# ----------------------------------------------------------------------------
+# Loads the configured model once with keep_alive (default -1 = never unload) and refreshes it
+# periodically, so the HEF stays in NPU memory instead of being reloaded after the 5 minute
+# default idle timeout. Settings: preload_model / preload_keep_alive / preload_refresh_interval.
+PRELOAD_SCRIPT="${PRELOAD_SCRIPT:-/preload.sh}"
+if [ -f "$PRELOAD_SCRIPT" ]; then
+    env PRELOAD_MODEL="$PRELOAD_MODEL" \
+        PRELOAD_KEEP_ALIVE="$PRELOAD_KEEP_ALIVE" \
+        PRELOAD_REFRESH_INTERVAL="$PRELOAD_REFRESH_INTERVAL" \
+        AUTO_DOWNLOAD_MODEL="$AUTO_DOWNLOAD" \
+        HAILO_OLLAMA_API="http://127.0.0.1:8000" \
+        bash "$PRELOAD_SCRIPT" &
+    PRELOAD_PID=$!
+    echo "Model preload agent started (pid $PRELOAD_PID): model='$PRELOAD_MODEL' keep_alive=$PRELOAD_KEEP_ALIVE refresh=${PRELOAD_REFRESH_INTERVAL}s"
+else
+    echo "WARNING: $PRELOAD_SCRIPT not found, model preload/keep-alive is disabled."
+fi
 
 wait $HAILO_PID

@@ -38,7 +38,8 @@ RUN set -eux; \
 EXPOSE 8000
 
 COPY run.sh /run.sh
-RUN chmod +x /run.sh
+COPY preload.sh /preload.sh
+RUN chmod +x /run.sh /preload.sh
 
 ENTRYPOINT ["/init"]
 CMD ["/run.sh"]
