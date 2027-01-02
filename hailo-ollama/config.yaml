@@ -1,34 +1,33 @@
-name: "hailo-ollama"	 
-version: "1.0.3"	 
-slug: "hailo-ollama"	 
-description: "Hailo-10H NPU-accelerated Local LLM Service for Raspberry Pi 5 + AI HAT+ 2"
-url: "https://github.com/fatherqq/Hailo"	 
-arch:	 
-  - aarch64	 
-startup: services	 
-boot: auto	 
-restart: always	 
-init: false	 
-ports:	 
+name: "hailo-ollama"
+version: "1.0.4"
+slug: "hailo-ollama"
+description: "Hailo-10H NPU-accelerated Local LLM Service for Raspberry Pi 5 + AI HAT+ 2 (HailoRT / hailo-ollama 5.5.0)"
+url: "https://github.com/fatherqq/Hailo"
+arch:
+  - aarch64
+startup: services
+boot: auto
+restart: always
+init: false
+ports:
   8000/tcp: 8000
-devices:	 
-  - /dev/hailo0	 
-map:	 
-  - "media:rw"	 
+devices:
+  - /dev/hailo0
+map:
+  - "media:rw"
   - "addon_config:rw"
 full_access: false
-privileged:	 
-  - SYS_RAWIO	 
-apparmor: true 
+privileged:
+  - SYS_RAWIO
+apparmor: true
 timeout: 300
-options:	 
-  keep_alive: "300m"	 
-  auto_download_model: false 
+options:
+  keep_alive: "300m"
+  auto_download_model: false
   vdevice_group_id: "HAILO_SHARED"
-schema:	 
-  keep_alive: str	 
-  auto_download_model: bool 
+schema:
+  keep_alive: str
+  auto_download_model: bool
   vdevice_group_id: str
-environment:	 
-  OLLAMA_HOST: "0.0.0.0"	 
-  OLLAMA_PORT: "8000"
+environment:
+  OLLAMA_HOST: "0.0.0.0:8000"
