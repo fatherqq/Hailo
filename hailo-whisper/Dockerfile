@@ -13,8 +13,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # 安装 HailoRT 驱动（需将对应架构的 deb 放入 packages/ 目录）
 # 支持 arm64（树莓派 5 等）与 amd64（x86 小主机），按构建目标架构优先匹配
 COPY packages/ /tmp/packages/
-RUN dpkg -i /tmp/packages/hailort_5.2.0_arm64.deb || true \
- && dpkg -i /tmp/packages/hailo_gen_ai_model_zoo_5.2.0_arm64.deb || true \
+RUN dpkg -i /tmp/packages/hailort_5.5.0_arm64.deb || true \
+ && dpkg -i /tmp/packages/hailo_gen_ai_model_zoo_5.5.0_arm64.deb || true \
  && apt-get update && apt-get install -f -y \
  && ldconfig;
 
@@ -23,7 +23,7 @@ WORKDIR /opt/hailo-whisper
 # Python 依赖
 COPY requirements.txt .
 RUN pip3 install --break-system-packages -r requirements.txt
-RUN pip3 install --break-system-packages /tmp/packages/hailort-5.2.0-cp311-cp311-linux_aarch64.whl
+RUN pip3 install --break-system-packages /tmp/packages/hailort-5.5.0-cp311-cp311-linux_aarch64.whl
 RUN rm -rf /tmp/packages /var/lib/apt/lists/*
 
 # 业务代码（app 与 common 为同级包，便于 `from common.xxx` / `from app.xxx` 导入）
